@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GIF Grabber — save GIFs from X & TikTok as MP4</title>
+  <meta name="description" content="Paste an X, Twitter or TikTok post link and download the media as a small, high-quality MP4 — GIFs from X, watermark-free HD videos from TikTok.">
+  <meta name="color-scheme" content="dark">
+  <!-- twimg 403s video requests that carry a non-X Referer; never send one -->
+  <meta name="referrer" content="no-referrer">
+  <!-- Defense in depth: no inline script, scripts/styles from self only, API/media
+       fetches restricted to the exact hosts the app talks to -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; media-src https://video.twimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com; connect-src 'self' https://api.fxtwitter.com https://api.vxtwitter.com https://video.twimg.com https://pbs.twimg.com https://www.tikwm.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com; manifest-src 'self'; base-uri 'self'">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GifGrab">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" class="logo" width="44" height="44">
+      <div>
+        <h1 class="wordmark">GIF Grabber<span class="tube" aria-hidden="true"></span></h1>
+        <p class="tag" data-i18n="tagline"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="shareBtn" class="btn ghost" type="button" data-i18n="share"></button>
+      <button id="qrBtn" class="btn ghost" type="button" data-i18n-aria="qrAria" data-i18n="qrLabel"></button>
+      <button id="installBtn" class="btn ghost hidden" type="button" data-i18n="install"></button>
+      <button id="langBtn" class="btn ghost lang" type="button" aria-label="Switch language"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="search">
+      <form id="urlForm" autocomplete="off">
+        <input id="urlInput" type="text" inputmode="url" enterkeyhint="go"
+               placeholder="" aria-label="Post link"
+               data-i18n-ph="placeholder" data-i18n-aria="inputAria" required>
+        <button id="fetchBtn" class="btn primary" type="submit" data-i18n="fetch"></button>
+      </form>
+      <p class="hint" data-i18n="hint"></p>
+    </section>
+
+    <section id="guide" class="guide" data-i18n-aria="guideAria">
+      <div class="g-step">
+        <div class="g-stage g-paste" aria-hidden="true"><span class="g-url"></span></div>
+        <p class="g-cap" data-i18n="guidePaste"></p>
+      </div>
+      <div class="g-step">
+        <div class="g-stage g-fetch" aria-hidden="true"><span class="g-btn"></span></div>
+        <p class="g-cap" data-i18n="guideFetch"></p>
+      </div>
+      <div class="g-step">
+        <div class="g-stage g-save" aria-hidden="true"><span class="g-bar"></span><span class="g-check"></span></div>
+        <p class="g-cap" data-i18n="guideSave"></p>
+      </div>
+    </section>
+
+    <section id="shortcutCard" class="card shortcut-card hidden">
+      <p class="sc-title" data-i18n="shortcutTitle"></p>
+      <div id="scAndroid" class="hidden">
+        <p class="sc-line" data-i18n="androidNote"></p>
+      </div>
+      <div id="scIos" class="hidden">
+        <p class="sc-sub" data-i18n="iosOption1Title"></p>
+        <p class="sc-line" data-i18n="iosAiStep1"></p>
+        <p class="sc-line" data-i18n="iosAiStep2"></p>
+        <p class="sc-prompt" id="aiPromptText"></p>
+        <button id="copyPromptBtn" class="btn ghost" type="button" data-i18n="copyPrompt"></button>
+        <p class="sc-sub" data-i18n="iosOption2Title"></p>
+        <ol class="sc-steps">
+          <li data-i18n="iosStep1"></li>
+          <li data-i18n="iosStep2"></li>
+          <li data-i18n="iosStep3"></li>
+          <li data-i18n="iosStep4"></li>
+        </ol>
+        <button id="copyBaseBtn" class="btn ghost" type="button" data-i18n="copyBase"></button>
+        <p class="sc-line" data-i18n="iosTrouble"></p>
+        <details class="sc-shot">
+          <summary data-i18n="iosShotSummary"></summary>
+          <img src="share-sheet-guide.jpg" alt="" data-i18n-alt="iosShotAlt" loading="lazy">
+        </details>
+      </div>
+    </section>
+
+    <section id="status" class="status" role="status" aria-live="polite" hidden></section>
+
+    <section id="tweetCard" class="card tweet hidden">
+      <img id="tAvatar" class="avatar" alt="" hidden>
+      <div class="tmeta">
+        <div class="trow">
+          <span id="tName" class="tname"></span>
+          <span id="tHandle" class="thandle"></span>
+        </div>
+        <p id="tText" class="ttext" dir="auto"></p>
+      </div>
+    </section>
+
+    <section id="mediaList" class="media"></section>
+
+    <section id="offlineNote" class="note hidden" data-i18n="offline"></section>
+  </main>
+
+  <footer>
+    <p data-i18n="footer"></p>
+    <p class="license"><a href="LICENSE" target="_blank" rel="noopener" data-i18n="licenseLink"></a> · © 2026 melbanna40</p>
+  </footer>
+
+  <div id="qrOverlay" class="qr-overlay hidden" role="dialog" aria-modal="true" data-i18n-aria="qrTitle">
+    <div class="qr-card card">
+      <p class="qr-title" data-i18n="qrTitle"></p>
+      <div id="qrBox" class="qr-box" aria-hidden="true"></div>
+      <p class="qr-hint" data-i18n="qrHint"></p>
+      <button id="qrClose" class="btn ghost" type="button" data-i18n="qrClose"></button>
+    </div>
+  </div>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
